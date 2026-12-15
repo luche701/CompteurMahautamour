@@ -25,7 +25,6 @@ let customCats = [];
 let selectedStopCat = null;
 let editingId = null;
 let statsPeriod = "week";
-let stopModeOpen = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -205,7 +204,6 @@ $("btn-stop").addEventListener("click", () => {
   $("stop-custom-row").classList.add("hidden");
   $("stop-custom-input").value = "";
   $("stop-dialog").classList.remove("hidden");
-  stopModeOpen = true;
 });
 
 function renderStopCats() {
@@ -252,7 +250,6 @@ async function stopGarde(activity) {
   if (!openSession) return;
   const id = openSession.id;
   $("stop-dialog").classList.add("hidden");
-  stopModeOpen = false;
   try {
     await updateDoc(doc(db, "sessions", id), { end: Date.now(), activity: activity || null });
   } catch (e) {
@@ -385,16 +382,14 @@ function renderAll() {
   renderStats();
 }
 
-function balanceMs() {
-  let bal = 0;
+function personTotals() {
+  let lulu = 0, je = 0;
   for (const s of sessions) {
-    if (!s.end) continue;
-    bal += (s.person === "Lulu" ? 1 : -1) * (s.end - s.start);
+    const d = (s.end ? s.end : Date.now()) - s.start;
+    if (s.person === "Lulu") lulu += d;
+    else je += d;
   }
-  if (openSession) {
-    bal += (openSession.person === "Lulu" ? 1 : -1) * (Date.now() - openSession.start);
-  }
-  return bal;
+  return { lulu, je };
 }
 
 function renderChrono() {
@@ -421,7 +416,15 @@ function renderChrono() {
     btnStop.classList.add("hidden");
   }
 
-  const bal = balanceMs();
+  const { lulu, je } = personTotals();
+  const bal = lulu - je;
+
+  const scale = $("scale");
+  const deg = Math.max(-16, Math.min(16, -(bal / 21600000) * 16));
+  scale.style.setProperty("--angle", deg.toFixed(2) + "deg");
+  $("pan-lulu-hours").textContent = fmtHours(lulu);
+  $("pan-je-hours").textContent = fmtHours(je);
+
   const balanceEl = $("balance-line");
   if (Math.abs(bal) < 60000) {
     balanceEl.textContent = "🤝 Égalité parfaite !";
@@ -592,15 +595,7 @@ updateNetBanner();
 
 setInterval(() => {
   if (openSession && !$("screen-app").classList.contains("hidden")) {
-    $("timer-big").textContent = fmtClock(Date.now() - openSession.start);
-    const bal = balanceMs();
-    if (Math.abs(bal) >= 60000) {
-      $("balance-line").textContent = `${bal > 0 ? "Lulu" : "Jé"} a ${fmtDur(Math.abs(bal))} d'avance`;
-    }
-  }
-  if (stopModeOpen && openSession) {
-    const h = $("stop-dialog").querySelector("h2");
-    h.dataset.dur = fmtDur(Date.now() - openSession.start);
+    renderChrono();
   }
 }, 1000);
 
