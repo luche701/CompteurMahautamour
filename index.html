@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Garde de bébé</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ffb84d">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="net-banner" class="banner hidden">📴 Hors ligne — tout marche, ça se synchronisera à la reconnexion</div>
+
+  <!-- Écran de connexion -->
+  <section id="screen-login" class="screen">
+    <div class="card center">
+      <div class="logo">👶</div>
+      <h1>Garde de bébé</h1>
+      <p class="muted">Le compteur de gardes de Lulu et Jé</p>
+      <button id="btn-login" class="btn btn-primary big">Se connecter avec Google</button>
+      <p class="muted small">Accès réservé à Lulu et Jé.</p>
+    </div>
+  </section>
+
+  <!-- Choix du prénom (première connexion) -->
+  <section id="screen-name" class="screen hidden">
+    <div class="card center">
+      <h1>Bienvenue ! 👋</h1>
+      <p>Tu es qui ?</p>
+      <button id="name-lulu" class="btn btn-lulu big">Lulu</button>
+      <button id="name-je" class="btn btn-je big">Jé</button>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <section id="screen-app" class="screen hidden">
+    <header class="topbar">
+      <span class="title">👶 Garde de bébé</span>
+      <span id="whoami" class="badge"></span>
+      <button id="btn-logout" class="btn-icon" title="Se déconnecter">⏏</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="chrono">⏱ Chrono</button>
+      <button class="tab" data-tab="historique">📋 Historique</button>
+      <button class="tab" data-tab="stats">📊 Stats</button>
+    </nav>
+
+    <!-- Page Chrono -->
+    <main id="page-chrono" class="page">
+      <div id="status-line" class="status-line">Personne ne garde le bébé</div>
+      <div id="timer-big" class="timer-big hidden">00:00</div>
+
+      <div id="balance-line" class="balance">—</div>
+
+      <div class="chrono-buttons">
+        <button id="btn-start-lulu" class="btn btn-lulu huge">Lulu garde le bébé</button>
+        <button id="btn-start-je" class="btn btn-je huge">Jé garde le bébé</button>
+        <button id="btn-stop" class="btn btn-stop huge hidden">L'autre est rentré</button>
+      </div>
+
+      <div class="hint card">
+        📱 <strong>Pour installer l'application</strong> : menu <strong>⋮</strong> de Chrome →
+        <strong>« Ajouter à l'écran d'accueil »</strong>.
+      </div>
+    </main>
+
+    <!-- Page Historique -->
+    <main id="page-historique" class="page hidden">
+      <button id="btn-add" class="btn btn-primary wide">➕ Ajouter une garde</button>
+      <ul id="history-list" class="history"></ul>
+    </main>
+
+    <!-- Page Stats -->
+    <main id="page-stats" class="page hidden">
+      <div class="card">
+        <h2>Au total</h2>
+        <div class="totals">
+          <div class="total-box lulu"><span>Lulu</span><strong id="stat-total-lulu">0 h</strong></div>
+          <div class="total-box je"><span>Jé</span><strong id="stat-total-je">0 h</strong></div>
+        </div>
+        <div id="stat-total-balance" class="balance small"></div>
+      </div>
+
+      <div class="card">
+        <h2>Par catégorie</h2>
+        <div class="period-picker">
+          <button class="chip active" data-period="week">Cette semaine</button>
+          <button class="chip" data-period="month">Ce mois</button>
+          <button class="chip" data-period="all">Tout</button>
+        </div>
+        <table class="stats-table" id="cat-table"></table>
+      </div>
+
+      <div class="card">
+        <h2>Par semaine</h2>
+        <ul id="weekly-list" class="period-list"></ul>
+      </div>
+
+      <div class="card">
+        <h2>Par mois</h2>
+        <ul id="monthly-list" class="period-list"></ul>
+      </div>
+    </main>
+  </section>
+
+  <!-- Dialogue : arrêter le chrono -->
+  <div id="stop-dialog" class="overlay hidden">
+    <div class="card">
+      <h2>Que faisait l'autre ? <span class="muted small">(facultatif)</span></h2>
+      <div id="stop-cats" class="chips"></div>
+      <div id="stop-custom-row" class="hidden">
+        <input id="stop-custom-input" type="text" placeholder="Nom de la catégorie" maxlength="20">
+        <button id="btn-cat-create" class="btn btn-primary">OK</button>
+      </div>
+      <div class="row-actions">
+        <button id="btn-stop-save" class="btn btn-primary">Enregistrer</button>
+        <button id="btn-stop-skip" class="btn">Passer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialogue : ajouter / modifier une garde -->
+  <div id="edit-dialog" class="overlay hidden">
+    <div class="card">
+      <h2 id="edit-title">Ajouter une garde</h2>
+      <label>Qui gardait le bébé ?
+        <select id="edit-person">
+          <option value="Lulu">Lulu</option>
+          <option value="Jé">Jé</option>
+        </select>
+      </label>
+      <label>Date
+        <input id="edit-date" type="date">
+      </label>
+      <label>Heure de début
+        <input id="edit-start" type="time">
+      </label>
+      <label>Heure de fin
+        <input id="edit-end" type="time">
+      </label>
+      <label>Note (ce que faisait l'autre)
+        <select id="edit-cat"></select>
+      </label>
+      <div class="row-actions">
+        <button id="btn-edit-save" class="btn btn-primary">Enregistrer</button>
+        <button id="btn-edit-cancel" class="btn">Annuler</button>
+        <button id="btn-edit-delete" class="btn btn-danger hidden">Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

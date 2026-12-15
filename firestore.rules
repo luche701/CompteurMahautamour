@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isLuluOrJe() {
+      return request.auth != null &&
+        request.auth.token.email in [
+          'lucile.dedenon@gmail.com',
+          'jeromelouis54@gmail.com'
+        ];
+    }
+
+    match /users/{uid} {
+      allow read: if isLuluOrJe();
+      allow write: if isLuluOrJe() && request.auth.uid == uid;
+    }
+
+    match /sessions/{id} {
+      allow read, write: if isLuluOrJe();
+    }
+
+    match /meta/{docId} {
+      allow read, write: if isLuluOrJe();
+    }
+  }
+}
