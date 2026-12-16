@@ -420,7 +420,7 @@ function renderChrono() {
   const bal = lulu - je;
 
   const scale = $("scale");
-  const deg = Math.max(-16, Math.min(16, -(bal / 21600000) * 16));
+  const deg = Math.max(-14, Math.min(14, -(bal / 21600000) * 14));
   scale.style.setProperty("--angle", deg.toFixed(2) + "deg");
   $("pan-lulu-hours").textContent = fmtHours(lulu);
   $("pan-je-hours").textContent = fmtHours(je);
