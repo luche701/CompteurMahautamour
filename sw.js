@@ -1,4 +1,4 @@
-const CACHE = "garde-v5";
+const CACHE = "garde-v6";
 const CORE = [
   "./",
   "./index.html",
