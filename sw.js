@@ -1,4 +1,4 @@
-const CACHE = "garde-v4";
+const CACHE = "garde-v5";
 const CORE = [
   "./",
   "./index.html",
@@ -36,6 +36,23 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (url.origin === self.location.origin) {
+    if (req.mode === "navigate") {
+      event.respondWith(
+        fetch(req)
+          .then((resp) => {
+            if (resp.ok) {
+              const copy = resp.clone();
+              caches.open(CACHE).then((cache) => cache.put(req, copy));
+            }
+            return resp;
+          })
+          .catch(() =>
+            caches.match(req, { ignoreSearch: true })
+              .then((r) => r || caches.match("./index.html"))
+          )
+      );
+      return;
+    }
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
