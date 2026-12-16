@@ -5,19 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Garde de bébé</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#ffb84d">
+  <meta name="theme-color" content="#f3debe">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+  <div class="decor" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <svg class="hills" viewBox="0 0 520 150" preserveAspectRatio="xMidYMax slice">
+      <path d="M0,150 L0,95 Q130,35 265,95 Q395,150 520,85 L520,150 Z" fill="#b5c09a"/>
+      <path d="M170,150 Q330,45 520,115 L520,150 Z" fill="#8e9f73"/>
+      <path d="M370,150 Q465,70 520,100 L520,150 Z" fill="#cd8a5b"/>
+    </svg>
+  </div>
+
   <div id="net-banner" class="banner hidden">📴 Hors ligne — tout marche, ça se synchronisera à la reconnexion</div>
 
   <!-- Écran de connexion -->
   <section id="screen-login" class="screen">
     <div class="card center">
-      <div class="logo">👶</div>
+      <div class="logo">🪨</div>
       <h1>Garde de bébé</h1>
       <p class="muted">Le compteur de gardes de Lulu et Jé</p>
       <button id="btn-login" class="btn btn-primary big">Se connecter avec Google</button>
@@ -38,7 +49,7 @@
   <!-- Application -->
   <section id="screen-app" class="screen hidden">
     <header class="topbar">
-      <span class="title">👶 Garde de bébé</span>
+      <span class="title">🪨 Garde de bébé</span>
       <span id="whoami" class="badge"></span>
       <button id="btn-logout" class="btn-icon" title="Se déconnecter">⏏</button>
     </header>
@@ -55,15 +66,16 @@
       <div id="timer-big" class="timer-big hidden">00:00</div>
 
       <div id="scale" class="scale card">
-        <div class="scale-pole"></div>
-        <div class="scale-base"></div>
+        <div class="rock rock-top"></div>
+        <div class="rock rock-bottom"></div>
+        <div class="ground"></div>
         <div class="beam">
-          <div class="pan pan-lulu">
-            <span class="pan-name">Lulu</span>
+          <div class="stone stone-lulu">
+            <span class="stone-name">Lulu</span>
             <strong id="pan-lulu-hours">0 h</strong>
           </div>
-          <div class="pan pan-je">
-            <span class="pan-name">Jé</span>
+          <div class="stone stone-je">
+            <span class="stone-name">Jé</span>
             <strong id="pan-je-hours">0 h</strong>
           </div>
         </div>

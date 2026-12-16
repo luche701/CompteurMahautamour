@@ -1,30 +1,33 @@
 import struct, zlib, os
 
-GRID = 24
-BG = (255, 232, 240)        # rose très pâle
-HEART = (232, 85, 109)      # rose corail
-
-HEART = [
-    "0110110",
-    "1111111",
-    "1111111",
-    "1111111",
-    "0111110",
-    "0011100",
-    "0001000",
-]
-
 def make_icon(size):
+    bg = (243, 222, 190)        # sable
+    sun = (222, 145, 89)        # terracotta
+    stone_dark = (75, 74, 69)   # charbon
+    sage = (142, 159, 115)      # vert sauge
+    cream = (250, 240, 220)     # crème
+
+    def in_ellipse(x, y, cx, cy, rx, ry):
+        dx = (x - cx) / rx
+        dy = (y - cy) / ry
+        return dx * dx + dy * dy <= 1.0
+
+    shapes = [
+        (sun,        0.16, 0.16, 0.11, 0.11),
+        (stone_dark, 0.50, 0.74, 0.30, 0.14),
+        (sage,       0.50, 0.57, 0.22, 0.11),
+        (cream,      0.50, 0.44, 0.14, 0.09),
+    ]
+
     rows = []
     for y in range(size):
         row = bytearray()
         for x in range(size):
-            gx = x * GRID // size
-            gy = y * GRID // size
-            # coeur centré : grille 7 de large, 7 de haut, offset (8, 9) dans une grille 24
-            hx, hy = gx - 8, gy - 9
-            on = 0 <= hx < 7 and 0 <= hy < 7 and HEART[hy][hx] == "1"
-            color = (232, 85, 109) if on else (255, 232, 240)
+            nx, ny = x / size, y / size
+            color = bg
+            for c, cx, cy, rx, ry in shapes:
+                if in_ellipse(nx, ny, cx, cy, rx, ry):
+                    color = c
             row += bytes(color) + b"\xff"
         rows.append(bytes(row))
     raw = b"".join(b"\x00" + r for r in rows)
@@ -43,4 +46,4 @@ os.makedirs("icons", exist_ok=True)
 for s in (192, 512):
     with open(f"icons/icon-{s}.png", "wb") as f:
         f.write(make_icon(s))
-print("icônes créées")
+print("icônes zen créées")
