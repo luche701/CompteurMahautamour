@@ -352,10 +352,7 @@ function readEditDialog() {
   }
   const start = new Date(`${dateStr}T${startStr}:00`).getTime();
   let end = new Date(`${dateStr}T${endStr}:00`).getTime();
-  if (end <= start) {
-    toast("L'heure de fin doit être après l'heure de début.");
-    return null;
-  }
+  if (end <= start) end += 86400000;
   return { person, start, end, activity: $("edit-cat").value || null };
 }
 
