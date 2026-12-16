@@ -167,6 +167,10 @@ function enterApp(name) {
     },
     (err) => console.warn("categories:", err)
   );
+
+  getDoc(doc(db, "meta", "importOld"))
+    .then((s) => $("btn-import-old").classList.toggle("hidden", s.exists()))
+    .catch(() => {});
 }
 
 /* ---------- Actions chrono ---------- */
@@ -269,6 +273,37 @@ $("btn-stop-skip").addEventListener("click", () => stopGarde(null));
 /* ---------- Historique ---------- */
 
 $("btn-add").addEventListener("click", () => openEditDialog(null));
+
+const OLD_GUARDS = [
+  { person: "Jé", start: "2026-12-09T06:45", end: "2026-12-09T07:30", activity: "Sommeil" },
+  { person: "Lulu", start: "2026-12-10T17:45", end: "2026-12-10T19:40", activity: "Sport" },
+  { person: "Lulu", start: "2026-12-10T19:40", end: "2026-12-11T01:10", activity: "Sport" },
+  { person: "Lulu", start: "2026-12-11T20:31", end: "2026-12-12T00:55", activity: "Sport" },
+  { person: "Jé", start: "2026-12-12T06:30", end: "2026-12-12T08:48", activity: "Sommeil" }
+];
+
+$("btn-import-old").addEventListener("click", async () => {
+  if (!confirm("Ajouter les 5 gardes de l'ancienne application à l'historique ?")) return;
+  const btn = $("btn-import-old");
+  btn.disabled = true;
+  try {
+    for (const g of OLD_GUARDS) {
+      await addDoc(collection(db, "sessions"), {
+        person: g.person,
+        start: new Date(g.start).getTime(),
+        end: new Date(g.end).getTime(),
+        activity: g.activity,
+        createdBy: me ? me.uid : null
+      });
+    }
+    await setDoc(doc(db, "meta", "importOld"), { done: true, at: Date.now() });
+    btn.classList.add("hidden");
+    toast("5 anciennes gardes importées ✅");
+  } catch (e) {
+    toast("Erreur d'import : " + e.message);
+    btn.disabled = false;
+  }
+});
 
 function openEditDialog(session) {
   editingId = session ? session.id : null;
